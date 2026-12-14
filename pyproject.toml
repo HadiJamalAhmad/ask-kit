@@ -1,0 +1,39 @@
+[project]
+name = "ask-kit"
+dynamic = ["version"]
+description = "Let the AI assistants on one computer ask each other, every task shown to its owner first."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["keyring>=25"]
+
+[project.scripts]
+ask = "ask_kit.ask:main"
+ask-kit = "ask_kit.kit:main"
+ask-kit-guard = "ask_kit.guard:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/ask_kit/__init__.py"
+
+[dependency-groups]
+dev = ["mypy>=1.18", "pytest>=8", "ruff>=0.14"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = "keyring.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
