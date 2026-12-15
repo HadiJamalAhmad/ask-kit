@@ -13,6 +13,9 @@ In a chat with any of your assistants, say it in your own words:
 A window opens. It shows who will be asked, where your text goes and the text itself. **Yes** sends
 it. **No** stops it. If you do nothing for five minutes, that is a no.
 
+The first time, your assistant may ask whether it may use its new tool. Choose "always": the window
+is where you decide, each time, and the assistant asking as well would only add a click.
+
 You can do the same in a terminal, in the folder of your project: `ask codex "check letter.md"`.
 
 ## What to look at before you click Yes

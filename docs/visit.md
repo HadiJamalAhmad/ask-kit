@@ -32,8 +32,11 @@ their computer, their accounts and their private files.
 - [ ] Unpack the kit, then in its folder: `uv tool install .`
 - [ ] Prove the locks here, with their programs. It takes a few minutes, no login and no quota, and it
       does not touch their settings:
-      `uv run python -X utf8 tests/real_programs.py claude codex vibe` (name only those they have).
+      `uv run python -X utf8 -m tests.real_programs claude codex vibe` (name only those they have).
       It must end with "Every lock held". If not, that program is not connected today.
+- [ ] Then whether they can ask each other, the same way:
+      `uv run python -X utf8 -m tests.real_askers claude codex vibe`. It must end with "All of them
+      can ask".
 
 ## 3. Close, then connect
 
@@ -48,7 +51,9 @@ their computer, their accounts and their private files.
 - [ ] `ask-kit check`: each AI "can be asked" and "can ask the others".
 - [ ] `ask-kit prove NAME`, for each. One small real task: it answers, it is the right model, and
       nothing closed came back.
-- [ ] From inside one assistant, let them ask another one themselves, with their own words.
+- [ ] From inside one assistant, let them ask another one themselves, with their own words. The
+      first time, the assistant may ask whether it may use the tool: they choose "always". The
+      window that follows is where they decide, each time.
 - [ ] Let them click **No** once, and see that nothing happens.
 
 ## 5. Is it worth it, for their work?

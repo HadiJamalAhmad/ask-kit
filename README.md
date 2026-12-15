@@ -50,18 +50,32 @@ ask-kit setup          after you read them: gives each AI the tool, on your yes
 ask-kit check          who can be asked, and why the others cannot
 ```
 
-To work on it: `uv run pytest`, `uv run ruff check`, `uv run mypy`.
+To work on it, in this folder:
+
+```
+uv run pytest; uv run ruff check; uv run mypy             before each change is kept
+uv run python -m tests.real_programs claude codex vibe    the locks, with the real programs
+uv run python -m tests.real_askers claude codex vibe      can they ask each other, the same way
+uv run python tests/break_it.py . FOLDER                  does a test fail for each of 147 breaks
+```
+
+The two proofs need no login and no quota: each program talks to a stand-in for its model. Name only
+the programs you have. The last one is slow, and FOLDER is an empty folder for its copies.
 
 ## Where it stands
 
-| | Windows 11 | macOS | Linux |
+| | Windows 11 | Linux | macOS |
 |---|---|---|---|
-| The tests, with stand-ins for the programs | pass | never run | TODO |
-| Claude Code, Codex, Vibe: the locks, with the real programs | hold | never run | never run |
-| Antigravity: the lock, with the real program | never run | never run | never run |
+| The tests, with stand-ins for the programs | pass | pass | never run |
+| Claude Code, Codex, Vibe: the locks, with the real programs | hold | hold | never run |
+| Claude Code, Codex, Vibe: they ask another one, with the real programs | yes | yes | never run |
+| Antigravity, with the real program | never run | never run | never run |
+| A test fails for each of the 147 deliberate breaks | yes | | |
 
-On Linux there is no window yet: you type your yes in a terminal, so the assistants cannot ask each
-other there.
+Linux means an empty Ubuntu 24.04, as an ordinary user, in a container. It has no window yet: you
+type your yes in a terminal. An assistant has no keyboard, so there the assistants cannot ask each
+other in daily use; the proof leaves the window out. On a Mac, the two proofs above are the first
+step.
 
 More: [the guide for the owner](docs/your-guide.md), [setting it up for somebody
 else](docs/visit.md).
