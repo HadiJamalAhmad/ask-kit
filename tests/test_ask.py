@@ -12,6 +12,7 @@ from ask_kit import ask as module
 from ask_kit.ask import ask, main
 from ask_kit.assistant import ASKED
 from ask_kit.files import write
+from ask_kit.places import on_another_computer
 from ask_kit.settings import Refused, kit_folder, settings_file
 from tests import stand_in
 
@@ -190,8 +191,12 @@ def test_a_project_on_another_computer(
 ) -> None:
     chosen()
 
+    is_dir = Path.is_dir
+
     def look(self: Path) -> bool:
-        raise AssertionError(f"looked at {self}")
+        if on_another_computer(str(self)):
+            raise AssertionError(f"looked at {self}")
+        return is_dir(self)  # our own records may be looked at, and are on Linux
 
     with monkeypatch.context() as patch:
         patch.setattr(Path, "is_dir", look)

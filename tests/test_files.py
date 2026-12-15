@@ -46,6 +46,15 @@ def test_a_folder_goes_with_its_read_only_files(home: Path) -> None:
     remove(home / "task")  # a second time is no trouble
 
 
+def test_a_folder_goes_with_its_read_only_folders(home: Path) -> None:
+    """Found on Linux: Vibe makes folders of its own that cannot be written in."""
+    write(home / "task" / "plugins" / "skills" / "SKILL.md", "x")
+    (home / "task" / "plugins" / "skills").chmod(stat.S_IREAD | stat.S_IEXEC)
+    (home / "task" / "plugins").chmod(stat.S_IREAD | stat.S_IEXEC)
+    remove(home / "task")
+    assert not (home / "task").exists()
+
+
 def test_what_cannot_be_deleted_is_told(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (home / "task").mkdir()
     monkeypatch.setattr(files.shutil, "rmtree", lambda *_, **__: None)

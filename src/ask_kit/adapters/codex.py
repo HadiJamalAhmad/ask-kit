@@ -60,21 +60,46 @@ class Codex(Program):
 
     def problem(self) -> str | None:
         missing = super().problem()
-        if missing or not WINDOWS:
+        if missing:
             return missing
-        command = [*self.start_of(), "sandbox", "-c", 'windows.sandbox="mxc"']
-        command += ["-P", ":read-only", "--", "cmd.exe", "/d", "/c", "echo", "LOCKED"]
+        if WINDOWS:
+            lock = ["-c", 'windows.sandbox="mxc"', "-P", ":read-only"]
+            words = ["cmd.exe", "/d", "/c", "echo", "LOCKED"]
+        else:  # the lock a task gets: one that is too tight stops every command at once
+            reach = {":minimal": "read", ":workspace_roots": {".": "read"}, **self._own_folder()}
+            lock = [
+                "-c",
+                'default_permissions="kit"',
+                "-c",
+                f"permissions.kit.filesystem={toml(reach)}",
+            ]
+            words = ["echo", "LOCKED"]
+        command = [*self.start_of(), "sandbox", *lock, "--", *words]
         said = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
         if b"LOCKED" in said.stdout:
             return None
+        if WINDOWS:
+            return (
+                f"{self.label} cannot be locked in one project on this Windows: that takes Windows "
+                "11 24H2 or later, up to date, and a recent Codex. It can still ask the others"
+            )
+        why = said.stderr.decode(errors="replace").strip().splitlines()[-1:] or ["no reason given"]
         return (
-            f"{self.label} cannot be locked in one project on this Windows: that takes Windows 11 "
-            "24H2 or later, up to date, and a recent Codex. It can still ask the others"
+            f"{self.label} cannot be locked in one project on this computer ({why[0][:200]}). "
+            "It can still ask the others"
         )
+
+    @classmethod
+    def _own_folder(cls) -> dict[str, str]:
+        """On Linux, Codex starts itself again inside its lock: its own folder must be readable
+        there, or every command ends at once. It holds only its program."""
+        executable = cls.executable()
+        return {str(own_folder(executable)): "read"} if executable and not WINDOWS else {}
 
     def command(self, task: Task, scratch: Path) -> tuple[list[str], dict[str, str]]:
         own = {".": "write" if task.may_edit else "read"}
         reach: dict[str, Any] = {":minimal": "read", ":workspace_roots": own}
+        reach |= self._own_folder()
         reach |= {str(path): "deny" for path in with_keys_in(task.folder)}
         if task.history:
             reach[str(task.history)] = "read"
@@ -82,6 +107,9 @@ class Codex(Program):
             "approval_policy": "never",
             "default_permissions": "kit",
             "permissions.kit.filesystem": reach,
+            # Before each command it reloads a copy of its owner's shell, kept outside the project:
+            # locked out of it, every command fails at once. The copy can hold keys, too.
+            "features.shell_snapshot": False,
             "project_doc_max_bytes": 0,  # its owner's own rules can ask for other work than this
             "skills.include_instructions": False,
             "shell_environment_policy.ignore_default_excludes": False,
@@ -158,6 +186,17 @@ def toml(value: object) -> str:
     if isinstance(value, dict):
         return "{" + ",".join(f"{toml(name)}={toml(item)}" for name, item in value.items()) + "}"
     return json.dumps(value, ensure_ascii=False)
+
+
+def own_folder(executable: str) -> Path:
+    """The folder of the program that really runs. Installed by npm, `codex` is a starter script,
+    and the program is in a package of its own below it."""
+    real = Path(executable).resolve()
+    if real.suffix not in (".js", ".mjs"):
+        return real.parent
+    package = real.parent.parent
+    found = sorted(package.glob("node_modules/@openai/codex-*/vendor/*/bin/codex"))
+    return found[0].parent.parent if found else package
 
 
 def with_keys_in(project: Path) -> list[Path]:

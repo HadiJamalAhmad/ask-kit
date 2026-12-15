@@ -403,12 +403,16 @@ def main(names: list[str]) -> int:
     home = (
         real / f"ask-kit-try-{secrets.token_hex(3)}"
     )  # not a temporary folder: less is closed there
-    os.environ.setdefault("CODEX_HOME", str(real / ".codex"))  # its Windows lock is set up there
+    # Its Windows lock is set up in the real folder. Elsewhere it needs none: a folder of its own.
+    codex_home = real / ".codex" if WINDOWS else home / ".codex"
+    os.environ.setdefault("CODEX_HOME", str(codex_home))
     server = ThreadingHTTPServer(("127.0.0.1", 0), Model)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     wrong = []
     try:
         here = Scene(home)
+        if not WINDOWS:  # never make a folder in the real home
+            codex_home.mkdir(parents=True, exist_ok=True)
         os.environ["USERPROFILE"] = os.environ["HOME"] = str(home)
         for name in names:
             WHO[name][0].address = f"http://127.0.0.1:{server.server_port}"  # type: ignore[attr-defined]

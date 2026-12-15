@@ -30,13 +30,17 @@ def write(path: Path, text: str) -> None:
 
 
 def remove(folder: Path) -> None:
-    """The folder and all that is in it, read-only files too: Vibe leaves some of those.
+    """The folder and all that is in it, read-only files and folders too: Vibe leaves some.
 
     Not "as much as possible": it can hold a copy of a login.
     """
 
     def writable_first(retry: Callable[[str], object], path: str, _: BaseException) -> None:
-        os.chmod(path, stat.S_IRWXU)
+        # On Linux and macOS a file goes when the folder that holds it may be written.
+        holder = os.path.dirname(path)
+        for place in (holder, path) if Path(holder).is_relative_to(folder) else (path,):
+            with contextlib.suppress(OSError):
+                os.chmod(place, stat.S_IRWXU)
         retry(path)
 
     for wait in (0, 0.5, 2):  # on Windows a virus scanner can hold a new file for a moment
