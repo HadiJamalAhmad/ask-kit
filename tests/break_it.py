@@ -130,7 +130,8 @@ BREAKS = [
  ("adapters/antigravity.py", 'if defined {RULES} ({guard}) else (echo {{}})', '{guard}', [C]),
  # service
  ("adapters/service.py", 'body["truncate"] = False', 'pass', [S]),
- ("adapters/service.py", 'if self.safe or self._here else ""', '', [S]),
+ ("adapters/service.py", 'if not self._here:\n            return ""', 'if False:\n            return ""', [S]),
+ ("adapters/service.py", 'with contextlib.suppress(Refused):\n            return keys.read', 'if True:\n            return keys.read', [S]),
  ("adapters/service.py", 'if isinstance(seen, int) and 0 < seen < words:', 'if False:', [S]),
  ("adapters/service.py", 'if end == "length":\n            text +=', 'if False:\n            text +=', [S]),
  ("adapters/service.py", 'if self._version < OLLAMA_REFUSES:', 'if False:', [S]),

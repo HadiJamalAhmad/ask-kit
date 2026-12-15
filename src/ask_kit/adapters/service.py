@@ -172,7 +172,7 @@ class Service(Assistant):
         return Answer(text, str(said.get("model") or ""))
 
     def _ask(self, path: str, body: dict[str, Any], on_start: OnStart) -> dict[str, Any]:
-        key = keys.read(self.address) if self.safe or self._here else ""
+        key = self._key()
         status, said = self._request("POST", path, body, self.seconds, key, on_start)
         if status == 200 and isinstance(said, dict):
             return said
@@ -184,6 +184,18 @@ class Service(Assistant):
                 f"the task is too long. Attach less, or raise the context length in Ollama ({why})"
             )
         raise Refused(f"{self.label} did not answer (error {status}): {why}")
+
+    def _key(self) -> str:
+        """A paid service needs its key. A program on this computer may have one, and works without
+        it: a computer with no password store must not stop it. Another computer on the network
+        never gets one, since it is reached without https."""
+        if self.safe:
+            return keys.read(self.address)
+        if not self._here:
+            return ""
+        with contextlib.suppress(Refused):
+            return keys.read(self.address)
+        return ""
 
     def _request(
         self,

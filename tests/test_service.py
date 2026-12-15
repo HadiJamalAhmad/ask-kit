@@ -18,6 +18,8 @@ from ask_kit.settings import Refused
 from tests import stand_in
 from tests.stand_in import Place
 
+READ = keys.read  # kept before each test puts its own store in its place
+
 
 @pytest.fixture
 def ollama() -> Iterator[Place]:
@@ -107,6 +109,21 @@ def test_the_key_does_not_cross_a_network_in_the_open(
     monkeypatch.setattr(Service, "_here", False)  # as if it were on another computer
     tell(service)
     assert "Authorization" not in other.asked[-1][1]
+
+
+def test_a_computer_without_a_password_store_can_still_use_its_own_model(
+    other: Place, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Found on an empty Linux: a local model failed because there was nowhere to keep keys."""
+    import keyring
+    from keyring.backends import fail
+
+    monkeypatch.setattr(keys, "read", READ)  # the real one, over a computer without a store
+    monkeypatch.setattr(keyring, "get_keyring", fail.Keyring)
+    assert tell(at(other)).text == "ok"
+    assert "Authorization" not in other.asked[-1][1]
+    paid = Service("paid", {"url": "https://api.example.com/v1", "model": "m"})
+    assert "password store" in str(paid.problem())  # a paid service still needs one, and says so
 
 
 def test_a_service_that_sends_us_elsewhere_is_not_followed(other: Place) -> None:
