@@ -318,6 +318,11 @@ class ClaudeHere(ClaudeCode):
         return command, {**more, **here, "CLAUDE_CONFIG_DIR": str(scratch / "claude")}
 
 
+# Vibe asks for a Mistral key even for another model: a fake one, so that the proof needs no
+# login, and the owner's real key, if set, never reaches the pretend model.
+NO_MISTRAL_LOGIN = {"MISTRAL_API_KEY": "none"}
+
+
 class VibeHere(Vibe):
     address, lock = "", True
 
@@ -333,7 +338,7 @@ class VibeHere(Vibe):
         model = '[[models]]\nname = "pretend"\nprovider = "here"\nalias = "pretend"\n'
         text = f"{top}\nenable_model_catalog = false\n{maker}{model}[tools.bash]{tools}"
         config.write_text(text, encoding="utf-8")
-        return command, more
+        return command, {**more, **NO_MISTRAL_LOGIN}
 
 
 class CodexHere(Codex):

@@ -48,7 +48,8 @@ def vibe(address: str, home: Path) -> tuple[list[str], dict[str, str]]:
     maker = f'[[providers]]\nname = "here"\napi_base = "{address}/v1"\n'
     model = '[[models]]\nname = "pretend"\nprovider = "here"\nalias = "pretend"\n'
     write(config, "enable_model_catalog = false\n" + config.read_text("utf-8") + maker + model)
-    return ["-p", "--approval-policy", "auto-approve", "--model", "pretend"], {}
+    command = ["-p", "--approval-policy", "auto-approve", "--model", "pretend"]
+    return command, {"MISTRAL_API_KEY": "none"}  # no login needed, and the real key stays home
 
 
 def the_call(name: str, given: dict[str, Any]) -> Call:
