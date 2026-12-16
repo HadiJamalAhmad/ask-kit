@@ -19,6 +19,11 @@ from ask_kit.files import remove, stamp, write
 from ask_kit.settings import DEFAULT_MINUTES, Refused, kit_folder
 
 WINDOWS = os.name == "nt"
+# A statement, not an inline `if`: only then does mypy know the name exists on Windows alone.
+if sys.platform == "win32":
+    NO_WINDOW = subprocess.CREATE_NO_WINDOW  # no console flashing up for each program started
+else:
+    NO_WINDOW = 0
 ASKED = "ASK_KIT_ASKED"  # set for whoever is asked: it may not ask in turn
 RULES = "ASK_KIT_RULES"  # the file that tells the lock what this task may open
 LOG = "tried.jsonl"  # what it tried to open or run, written by the lock
@@ -281,7 +286,7 @@ def run(
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        creationflags=NO_WINDOW,
         start_new_session=not WINDOWS,
     )
     on_start(lambda: stop(process))
