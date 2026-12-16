@@ -1,0 +1,30 @@
+# Break the kit one line at a time on Windows, and list the breaks that no test notices.
+#
+# Run by hand only (Actions tab > break-it > Run workflow, or `gh workflow run break-it.yml`): it
+# takes about ten minutes, four breaks at a time. Windows, because seven of the 147 breaks are in
+# code that only Windows runs (`.env::$DATA`, npm's .cmd files, Codex's Windows sandbox, cmd.exe,
+# the slow `localhost`): on macOS they cannot be noticed, and the run says 140 of 147.
+name: break-it
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  break-it:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Break each line, run the tests that must notice
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "break-it"
+          New-Item -ItemType Directory -Force $work | Out-Null
+          uv run python tests/break_it.py . $work | Tee-Object -Variable said
+          # break_it.py always exits 0: the run is red unless its last line says nothing was missed.
+          if (-not ($said | Select-String -SimpleMatch "Missed: []")) { exit 1 }
