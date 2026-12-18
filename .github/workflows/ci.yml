@@ -1,0 +1,27 @@
+# The checks the README asks for before each change is kept, on every push and pull request, on the
+# three systems the kit runs on. The slow proofs stay manual: break-it.yml (147 breaks, Windows) and
+# tests/real_programs.py (needs the real assistants installed).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check
+      - run: uv run mypy
+      - run: uv run pytest -q
