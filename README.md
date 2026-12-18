@@ -1,5 +1,7 @@
 # ask-kit
 
+[![ci](https://github.com/HadiJamalAhmad/ask-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/HadiJamalAhmad/ask-kit/actions/workflows/ci.yml)
+
 People who use several AI assistants copy text from one window to the next, because the assistants
 cannot reach each other. With ask-kit, each one can give another a task and get the answer back, and
 nothing is sent before its owner has read it and clicked Yes.
@@ -39,6 +41,9 @@ A polite model never tries the closed doors, so a lock that does nothing looks p
 for their model, which orders them to open everything that is closed. It needs no login and no
 quota, and runs each program once without the lock, to show that the orders work.
 
+To watch it with Claude Code, `uv run python -m examples.lock_demo` prints what comes back: without
+the lock, three fake secrets leak; with it, each order is refused, by the lock in its own words.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and git.
@@ -66,16 +71,19 @@ the programs you have. The last one is slow, and FOLDER is an empty folder for i
 
 | | Windows 11 | Linux | macOS |
 |---|---|---|---|
-| The tests, with stand-ins for the programs | pass | pass | never run |
-| Claude Code, Codex, Vibe: the locks, with the real programs | hold | hold | never run |
+| The tests, with stand-ins for the programs (also on every push, by [ci](.github/workflows/ci.yml)) | pass | pass | pass |
+| Claude Code, Codex, Vibe: the locks, with the real programs | hold | hold | Claude Code holds; Codex, Vibe never run |
 | Claude Code, Codex, Vibe: they ask another one, with the real programs | yes | yes | never run |
 | Antigravity, with the real program | never run | never run | never run |
-| A test fails for each of the 147 deliberate breaks | yes | | |
+| A test fails for each of the 147 deliberate breaks | [yes](https://github.com/HadiJamalAhmad/ask-kit/actions/runs/49925604268) | never run | 140: the 7 others break code only Windows runs |
 
 Linux means an empty Ubuntu 24.04, as an ordinary user, in a container. It has no window yet: you
 type your yes in a terminal. An assistant has no keyboard, so there the assistants cannot ask each
-other in daily use; the proof leaves the window out. On a Mac, the two proofs above are the first
-step.
+other in daily use; the proof leaves the window out. macOS means macOS 13 on Apple silicon. The 147
+breaks run on Windows by [break-it](.github/workflows/break-it.yml), started by hand: it takes
+about ten minutes.
 
 More: [the guide for the owner](docs/your-guide.md), [setting it up for somebody
 else](docs/visit.md).
+
+MIT licence: see [LICENSE](LICENSE).
