@@ -3,6 +3,8 @@ name = "ask-kit"
 dynamic = ["version"]
 description = "Let the AI assistants on one computer ask each other, every task shown to its owner first."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["keyring>=25"]
 
